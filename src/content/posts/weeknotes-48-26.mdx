@@ -1,0 +1,47 @@
+---
+title: 'Weeknotes: Nov 29, 2026'
+description: '5-ish things from the past week, Nov 23–29, 2026'
+pubDate: 2026-11-30T05:36:03.000Z
+tags:
+  - log
+ogImage: /ogImage/weeknotes.png
+draft: false
+---
+import { Image } from 'astro:assets';
+import { globImages } from '../../lib/globImages';
+export const pics = globImages(
+  import.meta.glob('../../assets/posts/weeknotes-26_48/*.webp', { eager: true })
+);
+
+Keeping it short and unpolished this week:
+
+## Things I did
+
+- Design! Updates to notebin, my iOS app for quickly capturing a single note (also mentioned [last week](https://kyleio.com/p/weeknotes-47-26)). This week, I refined the settings view and interactions. All that's left is a landing page and App Store screens, but those are on the back burner for a week or so.
+- Job hunt! Early in the week, I got the good news that I'm advancing to the final-final round for a product design role I'm excited about. In the days ahead, I'll be putting the finishing touches on a design exercise that I'll submit and present towards the end of the week. The Decision should follow soon after.
+- Thanksgiving! We had the traditional feast—turkey and many, many fixings—followed by leftovers. It's a lot of work, but the food was great.
+- Running! I run three times a week, and all three runs this week felt better than normal. My working theory is carb- and protein-loaded Thanksgiving meals made the difference. But: one of the runs was on Wednesday, so my fitness could be improving, too. The weeks ahead should prove or disprove my theory.
+- Music! Added a new running soundtrack to my rotation: Fatboy Slim's [Everybody Loves A Mixtape, Vol. 13](https://music.apple.com/us/album/everybody-loves-a-mixtape-vol-13-current-grooves-dj-mix/6827654897) (Apple Music only) — if you're *anywhere* on the Xennial spectrum (mid-70s to mid-80s), there's a good chance you'll hear something you'll like. Surprising twists and turns abound.
+
+## Things I read
+
+- *Still* reading Moby Dick… I'd hoped to finish it by the end of the month, but as I write this, I'm 2/3 of the way through it with two days left in the month. Thus, I'm extending my made-up deadline. I find I don't relish picking it up, but I feel like I'll be glad to have read it.
+
+## Things I saw
+
+From today's run: golden hour light on Fall foliage and a curious deer.
+
+<div class="grid sm:grid-cols-2 gap-2 wide px-2 sm:px-0">
+  <div>
+    <a href={pics["IMG_1012"].src} data-lightbox>
+      <Image src={pics["IMG_1012"]} width={1200} alt="Golden hour" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">Golden hour light</p>
+  </div>
+  <div>
+    <a href={pics["IMG_1015"].src} data-lightbox>
+      <Image src={pics["IMG_1015"]} width={1200} alt="Curious deer" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">Curious deer</p>
+  </div>
+</div>
