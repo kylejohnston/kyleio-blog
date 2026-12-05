@@ -1,0 +1,84 @@
+---
+title: 'Learning Log, November 2026'
+description: Where my attention flowed in November
+pubDate: 2026-12-05T17:31:59.000Z
+tags:
+  - log
+ogImage: /ogImage/2026-11-log.png
+draft: false
+---
+import { Image } from 'astro:assets';
+import { globImages } from '../../lib/globImages';
+export const pics = globImages(
+  import.meta.glob('../../assets/posts/2026-11-log/*.webp', { eager: true })
+);
+
+## Life\~Work
+
+I’m still interviewing for my next full-time product design role. By the end of the month, I advanced to the later stages for a couple of roles I’m excited about. Holidays have extended the process into December, but I’m confident I’ll have good news on this front soon.
+
+Life-wise, it’s been a great month for my running routine. The combination of cooler weather and better fitness (compared to the beginning of the year) is a welcome change from the sweat-drenched summer runs. Thanksgiving was a lowkey affair at home—no travel headaches—and a chance to relax and enjoy good food and wine.
+
+## Projects
+
+- My primary focus was polishing notebin, my iOS app for quickly capturing a single note. I refined the design and interactions, added support for iPhone Duo, and fixed iCloud syncing. Now all that’s left is a landing page and App Store screens, which I’m aiming to finish in December.
+- Wrote a [project recap for mage](/p/project-mage/), my macOS command-line tool for resizing and optimizing images.
+- Started writing weeknotes—three so far!—to get in the groove of writing more often. I created a [logs tag](/t/log/) to group weeknotes and these monthly logs.
+
+## Digital gardening
+
+### Bookshelf
+
+This marks the first month this year (and the first time in a while) where I didn’t finish a new book. I’m slowly reading the classic *Moby Dick* (at 72% as I write). I enjoy it when I pick it up, but I wouldn’t label it a page-turner.
+
+I also started—and abandoned—_Weak in Comparison to Dreams_, by James Elkins. It’s a strange novel (complimentary) that I might come back to in the future, but I felt down each time I read it… I’m not in a mental space for so much bleakness right now.
+
+### Links
+
+- [Using personal weeknotes as a tool for attention](https://tracydurnell.com/2024/07/30/using-personal-weeknotes-as-a-tool-for-attention/) – motivated me to start writing weekly.
+- [Pointing at things](https://austinkleon.com/2021/02/16/pointing-at-things/) by Austin Kleon – more motivation for writing, with the core idea: _“Good writing \[and art\] is often just pointing at things”_
+- I recently adopted [TK](https://tk.xyz/), a new writing app from Medium, as my platform of choice. It has a wonderful, distraction-free writing experience with a plethora of tools close at hand. And the fact that it works across web, iOS, and iPadOS has helped me build my writing habit.
+
+## MEMEX
+
+A few favorite visuals I’ve added to MEMEX, my [swipe file](https://memex.kyleio.com/).
+
+<div class="grid sm:grid-cols-3 gap-2 wide px-2 sm:px-0">
+  <div>
+    <a href={pics["Liu-Ye-Zwirner-book-paintings-practise.co.uk"].src} data-lightbox>
+      <Image src={pics["Liu-Ye-Zwirner-book-paintings-practise.co.uk"]} width={1200} alt="Liu Ye Zwirner book paintings" class="rounded-lg" />
+    </a>
+    <p class="caption">Liu Ye: The Book Paintings: book design for a book about paintings of books by [practise.co.uk](https://www.practise.co.uk/). More [about Liu Ye here](https://www.davidzwirner.com/artists/liu-ye).</p>
+  </div>
+  <div>
+    <a href={pics["bráulio-amado-good-badposter"].src} data-lightbox>
+      <Image src={pics["bráulio-amado-good-badposter"]} width={1200} alt="Good Room poster by Bráulio Amado" class="rounded-lg" />
+    </a>
+    <p class="caption">Good Room poster by [Bráulio Amado](https://www.instagram.com/braulioamado
+    ), via [Mistakes, chaos and meditation: inside the mind of Bráulio Amado](https://www.itsnicethat.com/features/braulio-amado-graphic-design-spotlight-261026).</p>
+  </div>
+  <div>
+    <a href={pics["nothing-os-micrographics"].src} data-lightbox>
+      <Image src={pics["nothing-os-micrographics"]} width={1200} alt="NothingOS micrographics" class="rounded-lg" />
+    </a>
+    <p class="caption">[NothingOS 5.0 clockface](https://us.nothing.tech/nothing-os). The micrographics look cool. Curious how well they would work in practice.</p>
+  </div>
+  <div>
+    <a href={pics["gt-mechanik.com"].src} data-lightbox>
+      <Image src={pics["gt-mechanik.com"]} width={1200} alt="GT-Mechanik.com" class="border border-neutral-200 rounded-lg" />
+    </a>
+    <p class="caption">Love the style of [this landing page](https://gt-mechanik.com/) for GT Mechanik, a new font from [Grilli Type](https://www.grillitype.com/).</p>
+  </div>
+  <div>
+    <a href={pics["patagonia-election-email"].src} data-lightbox>
+      <Image src={pics["patagonia-election-email"]} width={1200} alt="Patagonia email" class="rounded-lg" />
+    </a>
+    <p class="caption">Love the illustrations and style of this post-election email from Patagonia.</p>
+  </div>
+  <div>
+    <a href={pics["corita-kent-10-rules"].src} data-lightbox>
+      <Image src={pics["corita-kent-10-rules"]} width={1200} alt="Corita Kent's 10 rules" class="rounded-lg" />
+    </a>
+    <p class="caption">Somehow, I'd never saved Corita Kent's 10 rules. via [Corita.org](https://www.corita.org/)</p>
+  </div>
+</div>
