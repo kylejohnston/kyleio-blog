@@ -95,18 +95,19 @@ const ogType = isHome ? 'website' : 'article';
     const thumb = links[index].querySelector('img');
     img.src = links[index].href;
     img.alt = thumb?.alt ?? '';
-    nav.hidden = links.length < 2;
+    nav.classList.toggle('single', links.length < 2);
   };
 
-  const navButton = (label: string, text: string, step: number) => {
+  const navButton = (label: string, icon: string, onClick: (e: MouseEvent) => void) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.setAttribute('aria-label', label);
-    b.textContent = text;
-    // Don't let the click reach the dialog, which closes on any click.
-    b.addEventListener('click', (e) => { e.stopPropagation(); show(index + step); });
+    b.style.setProperty('--icon', `url(/ui/${icon}.svg)`);
+    b.addEventListener('click', onClick);
     return b;
   };
+  // Don't let arrow clicks reach the dialog, which closes on any click.
+  const step = (n: number) => (e: MouseEvent) => { e.stopPropagation(); show(index + n); };
 
   document.addEventListener('click', (e) => {
     const link = (e.target as Element).closest<HTMLAnchorElement>('a[data-lightbox]');
@@ -121,9 +122,15 @@ const ogType = isHome ? 'website' : 'article';
       img = document.createElement('img');
       nav = document.createElement('div');
       nav.className = 'lightbox-nav';
-      nav.appendChild(navButton('Previous image', '‹', -1));
-      nav.appendChild(navButton('Next image', '›', 1));
-      dialog.appendChild(img);
+      // appendChild, not append: worker-configuration.d.ts (Cloudflare types) overrides Element.append with an HTMLRewriter signature.
+      nav.appendChild(navButton('Previous image', 'arrow.left.square.fill', step(-1)));
+      nav.appendChild(navButton('Close', 'square.grid.2x2.fill', () => dialog!.close()));
+      nav.appendChild(navButton('Next image', 'arrow.right.square.fill', step(1)));
+      // The frame fills the space above the nav; the image sizes to itself inside it so border-radius hugs the picture.
+      const frame = document.createElement('div');
+      frame.className = 'lightbox-frame';
+      frame.appendChild(img);
+      dialog.appendChild(frame);
       dialog.appendChild(nav);
       dialog.addEventListener('click', () => dialog!.close());
 
