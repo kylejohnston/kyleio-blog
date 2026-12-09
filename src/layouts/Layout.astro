@@ -126,7 +126,11 @@ const ogType = isHome ? 'website' : 'article';
       nav.appendChild(navButton('Previous image', 'arrow.left.square.fill', step(-1)));
       nav.appendChild(navButton('Close', 'square.grid.2x2.fill', () => dialog!.close()));
       nav.appendChild(navButton('Next image', 'arrow.right.square.fill', step(1)));
-      dialog.appendChild(img);
+      // The frame fills the space above the nav; the image sizes to itself inside it so border-radius hugs the picture.
+      const frame = document.createElement('div');
+      frame.className = 'lightbox-frame';
+      frame.appendChild(img);
+      dialog.appendChild(frame);
       dialog.appendChild(nav);
       dialog.addEventListener('click', () => dialog!.close());
 
