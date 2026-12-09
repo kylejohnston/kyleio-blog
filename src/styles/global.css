@@ -475,7 +475,31 @@ time, .count {
   padding: 0;
   margin: 0;
   background: none;
-  cursor: zoom-in;
+  cursor: pointer;
+  position: relative;
+}
+/* "View larger" badge: a frosted box under a black outline icon. The icon's 42px box has its own padding, so it sits flush in the corner. */
+.content a[data-lightbox]::before {
+  content: '';
+  position: absolute;
+  /* Edges run along the centerline of the icon's stroke, so the stroke hides them. */
+  left: 7.75px;
+  bottom: 8px;
+  width: 26.5px;
+  height: 26.5px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.5);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.content a[data-lightbox]::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 42px;
+  height: 42px;
+  background: url(/ui/plus.square.thin.svg) center / contain no-repeat;
 }
 dialog.lightbox {
   width: 100%;
