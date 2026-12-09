@@ -524,27 +524,31 @@ dialog.lightbox img {
   object-fit: contain;
   cursor: zoom-out;
 }
-/* Buttons sit in a row under the image so they never cover it. */
+/* Buttons sit in a row under the image so they never cover it: prev, close, next. */
 .lightbox-nav {
   display: flex;
-  justify-content: center;
-  gap: 16px;
-  padding: 12px 12px max(12px, env(safe-area-inset-bottom));
+  justify-content: space-between;
+  padding: 24px 24px max(24px, env(safe-area-inset-bottom));
 }
-.lightbox-nav[hidden] { display: none; }
 .lightbox-nav button {
-  width: 44px;
-  height: 44px;
-  padding: 0 0 4px;
+  width: 42px;
+  height: 42px;
+  padding: 0;
   border: 0;
-  border-radius: 50%;
-  background: rgb(255 255 255 / 0.15);
-  color: #fff;
-  font-size: 28px;
-  line-height: 1;
+  background: none;
   cursor: pointer;
 }
-.lightbox-nav button:hover, .lightbox-nav button:focus-visible { background: rgb(255 255 255 / 0.3); }
+/* Icon on a pseudo-element so the mask doesn't clip the button's focus outline. */
+.lightbox-nav button::before {
+  content: '';
+  display: block;
+  height: 100%;
+  background: #808080;
+  mask: var(--icon) center / contain no-repeat;
+}
+.lightbox-nav button:hover::before, .lightbox-nav button:focus-visible::before { background: #b3b3b3; }
+/* One image: hide the arrows but keep their space so close stays centered. */
+.lightbox-nav.single button:not(:nth-child(2)) { visibility: hidden; }
 body:has(dialog.lightbox[open]) {
   overflow: hidden;
 }
