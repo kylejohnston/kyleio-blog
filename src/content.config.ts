@@ -16,7 +16,6 @@ const posts = defineCollection({
     tags: z.array(z.enum(TAGS)),
     draft: z.boolean().default(false),
     ogImage: z.string().optional(),
-    galleryPath: z.string().optional(),
     // id of an earlier post on this site that this post replies to.
     // Astro checks the id exists; thread rules (published parent,
     // date order, no pages) are enforced in src/lib/threads.ts.

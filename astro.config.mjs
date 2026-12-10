@@ -2,7 +2,6 @@
 import { defineConfig, envField, fontProviders } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
 import mdx from '@astrojs/mdx';
-import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -139,7 +138,7 @@ export default defineConfig({
     // remark/rehype pipeline, not the new Satteri default processor.
     processor: unified(),
   },
-  integrations: [embeds(), mdx(), react()],
+  integrations: [embeds(), mdx()],
   fonts: [
     {
       provider: fontProviders.local(),

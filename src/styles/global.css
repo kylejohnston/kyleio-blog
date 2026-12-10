@@ -463,11 +463,6 @@ time, .count {
   }
 
 
-/* Gallery */
-.gallery-wide {
-  width: 100%;
-}
-
 /* Lightbox: <a data-lightbox href="full.webp"> wrapping an <Image>; script in Layout.astro */
 .content a[data-lightbox]:link, .content a[data-lightbox]:visited,
 .content a[data-lightbox]:hover, .content a[data-lightbox]:active {
@@ -562,18 +557,6 @@ body:has(dialog.lightbox[open]) {
   overflow: hidden;
 }
 
-@keyframes galleryFadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  @keyframes galleryFadeIn {
-    from { opacity: 1; }
-    to { opacity: 1; }
-  }
-}
-
 @media (min-width: 1024px) /* DESKTOP */ {
   nav, main {
     padding: 0 calc(var(--base) * 2);
@@ -596,21 +579,6 @@ body:has(dialog.lightbox[open]) {
     margin-right: calc(var(--base) * -8);
     max-width: none;
     /* border-radius: var(--base); */
-  }
-  .gallery-wide {
-    width: calc(100% + var(--base) * 32);
-    margin-left: calc(var(--base) * -16);
-    margin-right: calc(var(--base) * -16);
-  }
-  .image-grid {
-    width: calc(100% + var(--base) * 32);
-    margin-left: calc(var(--base) * -16);
-    margin-right: calc(var(--base) * -16);
-    columns: 2;
-    column-gap: 24px;
-  }
-  .image-item {
-    break-inside: avoid;
   }
 }
 
@@ -654,9 +622,9 @@ body:has(dialog.lightbox[open]) {
 .thread-rail.starts-focused::before {
   top: calc(var(--focus-node-top) + 12px);
 }
-/* Content wider than the text column (galleries, .wide images) would sit
+/* Content wider than the text column (.wide grids and images) would sit
    on the rail; give it the page background so the rail passes under it. */
-.thread-rail :is(.gallery-wide, .image-grid, .content .wide) {
+.thread-rail .content .wide {
   background: var(--back);
 }
 .thread-label {

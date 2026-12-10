@@ -19,36 +19,6 @@ function escapeHtml(text: string): string {
     .replace(/"/g, "&quot;");
 }
 
-// Eagerly import all gallery images so we can include them in RSS feeds.
-const allGalleryImages = import.meta.glob<{ default: ImageMetadata }>(
-  ["../assets/posts/**/*.webp", "../assets/projects/**/*.webp"],
-  { eager: true }
-);
-
-function getGalleryHtml(galleryPath: string, baseUrl: string): string {
-  const images = Object.entries(allGalleryImages)
-    .filter(([path]) => path.includes(`/${galleryPath}/`))
-    .sort(([a], [b]) => a.localeCompare(b));
-
-  if (images.length === 0) return "";
-
-  const imgTags = images
-    .map(([path, mod]) => {
-      const filename =
-        path.split("/").pop()?.replace(/\.\w+$/, "") || "";
-      const alt = filename
-        .replace(/[_-]/g, " ")
-        .replace(/\b\w/g, (l) => l.toUpperCase());
-      const src = mod.default.src.startsWith("/")
-        ? baseUrl + mod.default.src
-        : mod.default.src;
-      return `<img src="${src}" alt="${alt}" width="${mod.default.width}" height="${mod.default.height}" />`;
-    })
-    .join("\n");
-
-  return `<div>${imgTags}</div>`;
-}
-
 // Remove MDX/JSX components (<Capital ... /> or <Capital ...>...</Capital>) from
 // a markdown body. Unlike a plain regex, this scanner respects strings, template
 // literals, and `{...}` JSX expressions, so `>` characters inside props (e.g.
@@ -220,13 +190,7 @@ export async function GET(context: APIContext) {
           .replace(/^import .+$/gm, '')   // strip import statements
           .replace(/^export .+$/gm, '')   // strip export statements
       ).trim();
-      const markdownHtml = micromark(markdown);
-      if (post.data.galleryPath) {
-        const galleryHtml = getGalleryHtml(post.data.galleryPath, baseUrl);
-        rawContent = markdownHtml + galleryHtml;
-      } else {
-        rawContent = markdownHtml;
-      }
+      rawContent = micromark(markdown);
     } else {
       const { Content } = await render(post);
       rawContent = await container.renderToString(Content);
