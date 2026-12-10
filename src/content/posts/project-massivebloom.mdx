@@ -9,12 +9,14 @@ ogImage: /ogImage/projects/massive-bloom.png
 tags:
   - project
 draft: false
-galleryPath: 'massivebloom'
 ---
 
 import { YouTube } from 'astro-embed';
-import Gallery from '../../components/Gallery.astro';
-export const mbImages = import.meta.glob('../../assets/projects/massivebloom/*.webp', { eager: true });
+import { Image } from 'astro:assets';
+import { globImages } from '../../lib/globImages';
+export const pics = globImages(
+  import.meta.glob('../../assets/projects/massivebloom/*.webp', { eager: true })
+);
 
 I built a browser-based synth called [Massive Bloom](https://massivebloomsound.com/) to create evolving, atmospheric sonic textures—drones, music that blooms slowly, for as long as you’d like.
 
@@ -37,13 +39,29 @@ March. Design polish. Then, user testing, where I watched people try it for the 
 Try this one: [covers-little-destiny…](https://massivebloomsound.com/?p=covers-little-destiny-gourmet-also-make-boiling-bunker-submit-girl-mango-above-barrel-awesome-abides). Press power. Then listen. Then keep listening… let it bloom. Then make it yours. That’s all there is to it.
 
 ## The visual evolution
-<Gallery
-    images={mbImages}
-    columns={2}
-        captions={{
-        "01-wire":  "Wireframe",
-        "02-design": "First design pass",
-        "03-design": "Second design pass",
-        "04-design-live": "Final design"
-    }}
-/>
+<div class="grid sm:grid-cols-2 gap-2 wide px-2 sm:px-0">
+  <div>
+    <a href={pics["01-wire"].src} data-lightbox>
+      <Image src={pics["01-wire"]} width={1200} alt="Massive Bloom wireframe" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">Wireframe</p>
+  </div>
+  <div>
+    <a href={pics["02-design"].src} data-lightbox>
+      <Image src={pics["02-design"]} width={1200} alt="Massive Bloom, first design pass" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">First design pass</p>
+  </div>
+  <div>
+    <a href={pics["03-design"].src} data-lightbox>
+      <Image src={pics["03-design"]} width={1200} alt="Massive Bloom, second design pass" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">Second design pass</p>
+  </div>
+  <div>
+    <a href={pics["04-design-live"].src} data-lightbox>
+      <Image src={pics["04-design-live"]} width={1200} alt="Massive Bloom, final design" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">Final design</p>
+  </div>
+</div>
