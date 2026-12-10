@@ -5,12 +5,14 @@ pubDate: 2026-04-18T16:05:30.000Z
 tags:
   - log
 ogImage: /ogImage/2026-03-log.png
-galleryPath: 2026-03-log
 draft: false
 ---
 
-import Gallery from '../../components/Gallery.astro';
-export const memexImages = import.meta.glob('../../assets/posts/2026-03-log/*.webp', { eager: true });
+import { Image } from 'astro:assets';
+import { globImages } from '../../lib/globImages';
+export const pics = globImages(
+  import.meta.glob('../../assets/posts/2026-03-log/*.webp', { eager: true })
+);
 
 ## Life~Work
 **Life:** Celebrated an anniversary. Upgraded a family member from an iPhone 6S(!) to an iPhone 17e, and the running bug is definitely biting. I hit my first-ever 5k in February and finished two more this month.
@@ -32,14 +34,36 @@ export const memexImages = import.meta.glob('../../assets/posts/2026-03-log/*.we
 
 ### MEMEX
 A few favorite visuals that I've added to MEMEX, my [swipe file](https://memex.kyleio.com/):
-<Gallery
-    images={memexImages}
-    columns={2}
-        captions={{
-        "freyajohnson-foster":  "An original take on a portfolio by <a href='https://freyajohnson-foster.com/'>freyajohnson-foster.com</a>",
-        "marcel.io": "Fun new blog design from <a href='https://marcel.io/'>Marcel</a>, a designer, developer, AND illustrator",
-        "acquaintance-card": "Love the flexibility of this acquaintance card from <a href='https://noparticularorder.co/products/the-acquaintance-card'>noparticularorder.co</a>",
-        "ink-swatches": "The texture in these Riso ink swatches from <a href='https://risottostudio.com/collections/ink-swatches'>Riso Studio</a> caught my eye",
-        "start-now": "Start now—always a good reminder"
-    }}
-/>
+
+<div class="grid sm:grid-cols-2 gap-2 wide px-2 sm:px-0">
+  <div>
+    <a href={pics["acquaintance-card"].src} data-lightbox>
+      <Image src={pics["acquaintance-card"]} width={1200} alt="Acquaintance card" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">Love the flexibility of this acquaintance card from [noparticularorder.co](https://noparticularorder.co/products/the-acquaintance-card)</p>
+  </div>
+  <div>
+    <a href={pics["freyajohnson-foster"].src} data-lightbox>
+      <Image src={pics["freyajohnson-foster"]} width={1200} alt="Freya Johnson-Foster portfolio" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">An original take on a portfolio by [freyajohnson-foster.com](https://freyajohnson-foster.com/)</p>
+  </div>
+  <div>
+    <a href={pics["ink-swatches"].src} data-lightbox>
+      <Image src={pics["ink-swatches"]} width={1200} alt="Riso ink swatches" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">The texture in these Riso ink swatches from [Riso Studio](https://risottostudio.com/collections/ink-swatches) caught my eye</p>
+  </div>
+  <div>
+    <a href={pics["marcel.io"].src} data-lightbox>
+      <Image src={pics["marcel.io"]} width={1200} alt="Marcel's blog" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">Fun new blog design from [Marcel](https://marcel.io/), a designer, developer, AND illustrator</p>
+  </div>
+  <div>
+    <a href={pics["start-now"].src} data-lightbox>
+      <Image src={pics["start-now"]} width={1200} alt="Start now" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">Start now—always a good reminder</p>
+  </div>
+</div>

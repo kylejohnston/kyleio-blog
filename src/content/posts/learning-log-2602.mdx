@@ -5,12 +5,14 @@ pubDate: 2026-03-04T15:34:37.000Z
 tags:
   - log
 ogImage: /ogImage/2026-02-log.png
-galleryPath: '2026-02-log'
 draft: false
 ---
 
-import Gallery from '../../components/Gallery.astro';
-export const memexImages = import.meta.glob('../../assets/posts/2026-02-log/*.webp', { eager: true });
+import { Image } from 'astro:assets';
+import { globImages } from '../../lib/globImages';
+export const pics = globImages(
+  import.meta.glob('../../assets/posts/2026-02-log/*.webp', { eager: true })
+);
 
 ## Work~Life
 My goal of walking or cycling most days has slowly evolved into a running goal. And somehow I managed to complete my first continuous 1-mile run *and* a 5k run/walk on the same day. 
@@ -36,10 +38,35 @@ Both of this months books are sci-fi adjacent, and both are excellent.
 ### MEMEX
 A few favorite visuals that I've added to MEMEX, my [swipe file](https://memex.kyleio.com/):
 
-<Gallery images={memexImages} />
-
-- A copywriter's wonderfully worded job application from 1934. Can't recall where I stumbled across this, but searching the name should uncover the backstory.
-- “As you start to walk on the way, the way appears” captured the vibe of this year so far
-- [bimmi packaging](https://www.bedow.se/work/bimmi/) — by Bedow. Love how the overlapping monospaced type creates texture.
-- Paint packed and shipped in a fully sustainable container 😍 – by [PiortWorks](https://www.piotrworks.com/piotr)
-- A tiny layout— a thing which I didn't have a name for—until I ran across [this Are.na channel](https://www.are.na/jaytel/tiny-layouts)
+<div class="grid sm:grid-cols-2 gap-2 wide px-2 sm:px-0">
+  <div>
+    <a href={pics["Robert-Pirosh-job-application, 1934"].src} data-lightbox>
+      <Image src={pics["Robert-Pirosh-job-application, 1934"]} width={1200} alt="Robert Pirosh's job application, 1934" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">A copywriter's wonderfully worded job application from 1934. Can't recall where I stumbled across this, but searching the name should uncover the backstory.</p>
+  </div>
+  <div>
+    <a href={pics["The-way-appears"].src} data-lightbox>
+      <Image src={pics["The-way-appears"]} width={1200} alt="As you start to walk on the way, the way appears" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">“As you start to walk on the way, the way appears” captured the vibe of this year so far</p>
+  </div>
+  <div>
+    <a href={pics["bimmi-packaging"].src} data-lightbox>
+      <Image src={pics["bimmi-packaging"]} width={1200} alt="bimmi packaging" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">[bimmi packaging](https://www.bedow.se/work/bimmi/) — by Bedow. Love how the overlapping monospaced type creates texture.</p>
+  </div>
+  <div>
+    <a href={pics["gush-packaging by PiotrWorks"].src} data-lightbox>
+      <Image src={pics["gush-packaging by PiotrWorks"]} width={1200} alt="Gush paint packaging by PiotrWorks" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">Paint packed and shipped in a fully sustainable container 😍 – by [PiortWorks](https://www.piotrworks.com/piotr)</p>
+  </div>
+  <div>
+    <a href={pics["tiny-layout-okok.services"].src} data-lightbox>
+      <Image src={pics["tiny-layout-okok.services"]} width={1200} alt="Tiny layout from okok.services" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">A tiny layout— a thing which I didn't have a name for—until I ran across [this Are.na channel](https://www.are.na/jaytel/tiny-layouts)</p>
+  </div>
+</div>

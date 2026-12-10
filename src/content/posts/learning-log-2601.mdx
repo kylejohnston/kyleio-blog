@@ -5,12 +5,14 @@ pubDate: 2026-02-03T21:10:37.000Z
 tags:
   - log
 ogImage: /ogImage/2026-01-log.png
-galleryPath: '2026-01-january'
 draft: false
 ---
 
-import Gallery from '../../components/Gallery.astro';
-export const memexImages = import.meta.glob('../../assets/posts/2026-01-january/*.webp', { eager: true });
+import { Image } from 'astro:assets';
+import { globImages } from '../../lib/globImages';
+export const pics = globImages(
+  import.meta.glob('../../assets/posts/2026-01-january/*.webp', { eager: true })
+);
 
 ## Work~Life
 Work picked up in January after a planning and strategy-filled December.
@@ -43,9 +45,29 @@ I've been using [LeaderKey](https://github.com/mikker/LeaderKey) for a while and
 ### MEMEX
 A few favorite visuals that I've added to MEMEX, my ever-growing [swipe file](https://memex.kyleio.com/):
 
-<Gallery images={memexImages} />
-
-- [MINI × DEUS](https://www.pentagram.com/work/mini-x-deus) – *might* have saved every image from this case study
-- [Shape of Words](https://the-brandidentity.com/interview/shape-of-words-is-a-printed-capsule-of-creativity-presenting-the-diverse-works-of-30-contributors) — I like how the handwritten type brings out the texture
-- [Vintage price stickers](https://www.flickr.com/groups/vintagepricestickers/pool/) — from Flickr!
-- [diarte . brand](https://byarce.com/Diarte-visual-identity) – the offset dot (and the meaning behind it) caught my eye  
+<div class="grid sm:grid-cols-2 gap-2 wide px-2 sm:px-0">
+  <div>
+    <a href={pics["MINI-x-DEUS-collaboration"].src} data-lightbox>
+      <Image src={pics["MINI-x-DEUS-collaboration"]} width={1200} alt="MINI × DEUS collaboration" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">[MINI × DEUS](https://www.pentagram.com/work/mini-x-deus) – *might* have saved every image from this case study</p>
+  </div>
+  <div>
+    <a href={pics["Shape-of-Words-cover"].src} data-lightbox>
+      <Image src={pics["Shape-of-Words-cover"]} width={1200} alt="Shape of Words cover" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">[Shape of Words](https://the-brandidentity.com/interview/shape-of-words-is-a-printed-capsule-of-creativity-presenting-the-diverse-works-of-30-contributors) — I like how the handwritten type brings out the texture</p>
+  </div>
+  <div>
+    <a href={pics["Vintage-price-stickers"].src} data-lightbox>
+      <Image src={pics["Vintage-price-stickers"]} width={1200} alt="Vintage price stickers" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">[Vintage price stickers](https://www.flickr.com/groups/vintagepricestickers/pool/) — from Flickr!</p>
+  </div>
+  <div>
+    <a href={pics["diarte-logo"].src} data-lightbox>
+      <Image src={pics["diarte-logo"]} width={1200} alt="diarte logo" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">[diarte . brand](https://byarce.com/Diarte-visual-identity) – the offset dot (and the meaning behind it) caught my eye</p>
+  </div>
+</div>
