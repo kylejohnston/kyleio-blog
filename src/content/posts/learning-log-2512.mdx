@@ -5,12 +5,14 @@ pubDate: 2026-01-08T14:00:00-05:00
 # tendDate:
 tags: ['log']
 ogImage: /ogImage/2025-12-log.png
-galleryPath: '2025-25-december'
 draft: false
 ---
 
-import Gallery from '../../components/Gallery.astro';
-export const memexImages = import.meta.glob('../../assets/posts/2025-25-december/*.webp', { eager: true });
+import { Image } from 'astro:assets';
+import { globImages } from '../../lib/globImages';
+export const pics = globImages(
+  import.meta.glob('../../assets/posts/2025-25-december/*.webp', { eager: true })
+);
 
 
 Life-wise, it was a pretty chill month. We had a mid-month family get-together for a three-in-one celebration; the holidays, a birthday, and my parents' anniversary. The festivities started with light snow and an impressive [Titanic exhibition](https://unionstation.org/event/titanic-an-immersive-voyage/). We closed the day with a wonderful [dinner in a castle](https://www.wanderingvine.com/) where the owner was kind enough to bake a custom-made anniversary cake for dessert.
@@ -32,11 +34,31 @@ Life-wise, it was a pretty chill month. We had a mid-month family get-together f
 ### MEMEX
 A few favorite visuals that I've added to MEMEX, my ever-growing [swipe file](https://memex.kyleio.com/):
 
-<Gallery images={memexImages} />
-
-- [Nieman Lab's Predictions for Journalism 2026](https://www.niemanlab.org/collection/predictions-2026/). I've been drawn to card-based designs for a while, so this was an easy add.
-- Stüssy Spring 2023 collection. The framing of the subject caught my eye.
-- [Too Due list by Andrew Neyer](https://andrewneyer.com/stuff/p/too-due). Pro tip: [Andrew's shop](https://andrewneyer.com/stuff) rewards a deep dive.
-- [Tyco catalog cover](https://casualarchivist.substack.com/p/all-aboard). The marker-texture and sense of movement made me save this one.
+<div class="grid sm:grid-cols-2 gap-2 wide px-2 sm:px-0">
+  <div>
+    <a href={pics["NIEMANLAB.ORG CARDS"].src} data-lightbox>
+      <Image src={pics["NIEMANLAB.ORG CARDS"]} width={1200} alt="Nieman Lab prediction cards" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">[Nieman Lab's Predictions for Journalism 2026](https://www.niemanlab.org/collection/predictions-2026/). I've been drawn to card-based designs for a while, so this was an easy add.</p>
+  </div>
+  <div>
+    <a href={pics["STÜSSY SPRING 2023 COLLECTION"].src} data-lightbox>
+      <Image src={pics["STÜSSY SPRING 2023 COLLECTION"]} width={1200} alt="Stüssy Spring 2023 collection" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">Stüssy Spring 2023 collection. The framing of the subject caught my eye.</p>
+  </div>
+  <div>
+    <a href={pics["TOO DUE LIST BY ANDREW NEYER"].src} data-lightbox>
+      <Image src={pics["TOO DUE LIST BY ANDREW NEYER"]} width={1200} alt="Too Due list by Andrew Neyer" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">[Too Due list by Andrew Neyer](https://andrewneyer.com/stuff/p/too-due). Pro tip: [Andrew's shop](https://andrewneyer.com/stuff) rewards a deep dive.</p>
+  </div>
+  <div>
+    <a href={pics["TYCO 1976 CATALOG COVER"].src} data-lightbox>
+      <Image src={pics["TYCO 1976 CATALOG COVER"]} width={1200} alt="Tyco 1976 catalog cover" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">[Tyco catalog cover](https://casualarchivist.substack.com/p/all-aboard). The marker-texture and sense of movement made me save this one.</p>
+  </div>
+</div>
 
 *N.B. Inspiration for this post format comes from Melanie Richards' [monthly learning logs](https://melanie-richards.com/blog/).*

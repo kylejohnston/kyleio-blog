@@ -5,42 +5,160 @@ pubDate: 2025-08-10T14:00:00-05:00
 # tendDate:
 tags: ['post']
 ogImage: /ogImage/memex-aug-25.png
-galleryPath: '2025-08-memex'
 draft: false
 ---
 
-import Gallery from '../../components/Gallery.astro';
-export const memexImages = import.meta.glob('../../assets/posts/2025-08-memex/*.webp', { eager: true });
+import { Image } from 'astro:assets';
+import { globImages } from '../../lib/globImages';
+export const pics = globImages(
+  import.meta.glob('../../assets/posts/2025-08-memex/*.webp', { eager: true })
+);
 
-<Gallery images={memexImages} />
+<div class="grid sm:grid-cols-2 gap-2 wide px-2 sm:px-0">
+  <div>
+    <a href={pics["ADC-Awards-patterns"].src} data-lightbox>
+      <Image src={pics["ADC-Awards-patterns"]} width={1200} alt="ADC Awards pattern" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">ADC Awards pattern by [Mullen Lowe Design Studio](https://mullenlowedesign.co/adc-104th-campaign-id) via [BrandNew](https://www.underconsideration.com/brandnew/archives/new_logo_and_campaign_for_the_104th_adc_awards_by_mullenlowe_design_studio.php)</p>
+  </div>
+  <div>
+    <a href={pics["Normal_Computing_Tshirt"].src} data-lightbox>
+      <Image src={pics["Normal_Computing_Tshirt"]} width={1200} alt="Normal Computing t-shirt" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">Normal Computing t-shirt by [Company Policy](https://www.companypolicy.studio/work/normal-computing) via [BrandNew](https://www.underconsideration.com/brandnew/archives/new_logo_and_identity_for_normal_computing.php)</p>
+  </div>
+  <div>
+    <a href={pics["Pavel_Ripley-paper-scrap-collage__PSCS-A4-007"].src} data-lightbox>
+      <Image src={pics["Pavel_Ripley-paper-scrap-collage__PSCS-A4-007"]} width={1200} alt="Pavel Ripley paper scrap collage" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">[Pavel Ripley paper scrap collage](https://www.itsnicethat.com/articles/pavel-ripley-art-graphic-design-discover-220425)</p>
+  </div>
+  <div>
+    <a href={pics["Portugalia_Coaster"].src} data-lightbox>
+      <Image src={pics["Portugalia_Coaster"]} width={1200} alt="Portugalia coaster" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">Portugalia Coaster - ???</p>
+  </div>
+  <div>
+    <a href={pics["diy-bookcase"].src} data-lightbox>
+      <Image src={pics["diy-bookcase"]} width={1200} alt="DIY bookcase" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">[DIY bookcase](https://www.initialesgg.com/2013/11/diy-bibliotheque-design.html)</p>
+  </div>
+  <div>
+    <a href={pics["en-iwamura-sculpture"].src} data-lightbox>
+      <Image src={pics["en-iwamura-sculpture"]} width={1200} alt="En Iwamura sculpture" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">[En Iwamura sculpture](https://www.en-iwamura.com/works)</p>
+  </div>
+  <div>
+    <a href={pics["esperanza-font-by-laborandwait.xyz"].src} data-lightbox>
+      <Image src={pics["esperanza-font-by-laborandwait.xyz"]} width={1200} alt="Esperanza font by Labor and Wait" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">[Esperanza Font by LaborAndWait.xyz](https://www.laborandwait.xyz/fonts/esperanza)</p>
+  </div>
+  <div>
+    <a href={pics["grace-mitchell-white-iverson-cover"].src} data-lightbox>
+      <Image src={pics["grace-mitchell-white-iverson-cover"]} width={1200} alt="Grace Mitchell, White Iverson cover" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">[Grace Mitchell - White Iverson cover](https://music.apple.com/us/album/white-iverson-single/1445291462)</p>
+  </div>
+  <div>
+    <a href={pics["host-grotesk-font-sample"].src} data-lightbox>
+      <Image src={pics["host-grotesk-font-sample"]} width={1200} alt="Host Grotesk font sample" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">[Host Grotesk font sample](https://elementtype.co/host-grotesk/)</p>
+  </div>
+  <div>
+    <a href={pics["improve-your-writing"].src} data-lightbox>
+      <Image src={pics["improve-your-writing"]} width={1200} alt="100 Ways to Improve Your Writing" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">100 Ways to Improve Your Writing - ??? but based on [Gary Provost's book](https://www.amazon.com/100-Ways-Improve-Your-Writing/dp/0451627210)</p>
+  </div>
+  <div>
+    <a href={pics["la_tour_eiffel_logo"].src} data-lightbox>
+      <Image src={pics["la_tour_eiffel_logo"]} width={1200} alt="La Tour Eiffel logo" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">La Tour Eiffel logo by Les Zinc via [BrandNew](https://www.underconsideration.com/brandnew/archives/new_logo_and_identity_for_la_tour_eiffel_official_merchandise_by_les_zinc.php)</p>
+  </div>
+  <div>
+    <a href={pics["noah-kalina-zine-detail"].src} data-lightbox>
+      <Image src={pics["noah-kalina-zine-detail"]} width={1200} alt="Noah Kalina zine detail" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">[Noah Kalina zine](https://www.instagram.com/p/C8ZvEW6Onp7/)</p>
+  </div>
+  <div>
+    <a href={pics["open-mike-eagle-tour-poster"].src} data-lightbox>
+      <Image src={pics["open-mike-eagle-tour-poster"]} width={1200} alt="Open Mike Eagle tour poster" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">[Open Mike Eagle tour poster](https://bsky.app/profile/mike-eagle.bsky.social)</p>
+  </div>
+  <div>
+    <a href={pics["orville-wright-pilots-license"].src} data-lightbox>
+      <Image src={pics["orville-wright-pilots-license"]} width={1200} alt="Orville Wright's pilot's license" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">Orville Wright pilot's license - ???</p>
+  </div>
+  <div>
+    <a href={pics["pavel-ripley-collage"].src} data-lightbox>
+      <Image src={pics["pavel-ripley-collage"]} width={1200} alt="Pavel Ripley collage" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">[Pavel Ripley collage](https://www.instagram.com/pavelripley/reel/CnaUxDvMvk-/)</p>
+  </div>
+  <div>
+    <a href={pics["popeyemagazine.jp"].src} data-lightbox>
+      <Image src={pics["popeyemagazine.jp"]} width={1200} alt="Popeye magazine website" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">[Popeyemagazine.Jp](https://popeyemagazine.jp/)</p>
+  </div>
+  <div>
+    <a href={pics["sable-game_www.shed-works_co_uk"].src} data-lightbox>
+      <Image src={pics["sable-game_www.shed-works_co_uk"]} width={1200} alt="Sable illustration" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">[Sable Illustration](https://www.shed-works.co.uk/sable)</p>
+  </div>
+  <div>
+    <a href={pics["stabilo-ad"].src} data-lightbox>
+      <Image src={pics["stabilo-ad"]} width={1200} alt="Stabilo ad" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">[Stabilo ad](https://www.adsoftheworld.com/campaigns/highlight-the-remarkable-lise)</p>
+  </div>
+  <div>
+    <a href={pics["timepeek.app"].src} data-lightbox>
+      <Image src={pics["timepeek.app"]} width={1200} alt="TimePeek app website" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">[TimePeek.App](https://timepeek.app/)</p>
+  </div>
+  <div>
+    <a href={pics["tucker-nichols-typography"].src} data-lightbox>
+      <Image src={pics["tucker-nichols-typography"]} width={1200} alt="Tucker Nichols typography" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">[Tucker Nichols, Mostly Everything](https://store.mcsweeneys.net/products/mostly-everything-the-art-of-tucker-nichols)</p>
+  </div>
+  <div>
+    <a href={pics["websites-done-cheap"].src} data-lightbox>
+      <Image src={pics["websites-done-cheap"]} width={1200} alt="Websites Done Cheap" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">[Websites Done Cheap](https://cheap.urls.loan/)</p>
+  </div>
+  <div>
+    <a href={pics["when-i-believe-it"].src} data-lightbox>
+      <Image src={pics["when-i-believe-it"]} width={1200} alt="When I Believe It" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">When I Believe It - ???</p>
+  </div>
+  <div>
+    <a href={pics["why_architects_custom_type"].src} data-lightbox>
+      <Image src={pics["why_architects_custom_type"]} width={1200} alt="Why Architects custom type" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">[Why Architects custom type by Need.](https://www.needthinking.com/work/why/)</p>
+  </div>
+  <div>
+    <a href={pics["writing-examples"].src} data-lightbox>
+      <Image src={pics["writing-examples"]} width={1200} alt="WritingExamples.com" class="border border-neutral-400 rounded-lg" />
+    </a>
+    <p class="caption">[WritingExamples.com](https://writingexamples.com/)</p>
+  </div>
+</div>
 
 Pulled from [MEMEX](https://memex.kyleio.com/), a tool I built to collect visual inspiration.
-
-## Sources:
-1. ADC Awards pattern by [Mullen Lowe Design Studio](https://mullenlowedesign.co/adc-104th-campaign-id) via [BrandNew](https://www.underconsideration.com/brandnew/archives/new_logo_and_campaign_for_the_104th_adc_awards_by_mullenlowe_design_studio.php)
-2. Normal Computing t-shirt by [Company Policy](https://www.companypolicy.studio/work/normal-computing) via [BrandNew](https://www.underconsideration.com/brandnew/archives/new_logo_and_identity_for_normal_computing.php)
-3. [Pavel Ripley paper scrap collage](https://www.itsnicethat.com/articles/pavel-ripley-art-graphic-design-discover-220425)
-4. Portugalia Coaster - ???
-6. [DIY bookcase](https://www.initialesgg.com/2013/11/diy-bibliotheque-design.html)
-8. [En Iwamura sculpture](https://www.en-iwamura.com/works)
-9. [Esperanza Font by LaborAndWait.xyz](https://www.laborandwait.xyz/fonts/esperanza)
-5. [Grace Mitchell - White Iverson cover](https://music.apple.com/us/album/white-iverson-single/1445291462)
-10. [Host Grotesk font sample](https://elementtype.co/host-grotesk/)
-11. 100 Ways to Improve Your Writing - ??? but based on [Gary Provost's book](https://www.amazon.com/100-Ways-Improve-Your-Writing/dp/0451627210)
-12. La Tour Eiffel logo by Les Zinc via [BrandNew](https://www.underconsideration.com/brandnew/archives/new_logo_and_identity_for_la_tour_eiffel_official_merchandise_by_les_zinc.php)
-13. [Noah Kalina zine](https://www.instagram.com/p/C8ZvEW6Onp7/)
-14. [Open Mike Eagle tour poster](https://bsky.app/profile/mike-eagle.bsky.social)
-15. Orville Wright pilot's license - ???
-16. [Pavel Ripley collage](https://www.instagram.com/pavelripley/reel/CnaUxDvMvk-/)
-17. [Popeyemagazine.Jp](https://popeyemagazine.jp/)
-18. [Sable Illustration](https://www.shed-works.co.uk/sable)
-19. [Stabilo ad](https://www.adsoftheworld.com/campaigns/highlight-the-remarkable-lise)
-20. [TimePeek.App](https://timepeek.app/)
-21. [Tucker Nichols, Mostly Everything](https://store.mcsweeneys.net/products/mostly-everything-the-art-of-tucker-nichols)
-7. [Websites Done Cheap](https://cheap.urls.loan/)
-22. When I Believe It - ???
-23. [Why Architects custom type by Need.](https://www.needthinking.com/work/why/)
-24. [WritingExamples.com](https://writingexamples.com/)
-
-
-
