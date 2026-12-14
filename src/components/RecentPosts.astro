@@ -4,6 +4,7 @@ import PostDate from './PostDate.astro';
 import ReplyEyebrow from './ReplyEyebrow.astro';
 import { getPublishedPosts, sortByDate } from '../lib/posts';
 import { buildThreadIndex } from '../lib/threads';
+import { TAGS } from '../consts';
 
 const filteredPosts = sortByDate(await getPublishedPosts());
 
@@ -14,11 +15,21 @@ const featuredReplyTo = featuredPost && buildThreadIndex(filteredPosts).parentOf
 // Pages (About, Links) are pinned to the end instead of competing by date
 const isPage = (post: typeof filteredPosts[number]) => post.data.tags.includes('page');
 
-// Exclude featured post from recent posts
+// Explore section: one of each kind, newest first. Weeknotes and monthly
+// learning logs share the 'log' tag, so they are told apart by title prefix.
+const postsTagged = (tag: (typeof TAGS)[number]) => filteredPosts.filter(post => post.data.tags.includes(tag));
+const secondPost = postsTagged('post')[1];
+const newestWeeknote = filteredPosts.find(post => post.data.tags.includes('log') && post.data.title.startsWith('Weeknotes:'));
+const newestMonthlyLog = filteredPosts.find(post => post.data.tags.includes('log') && /^Learning Log,/.test(post.data.title));
+const newestProject = postsTagged('project')[0];
+const newestTil = postsTagged('til')[0];
+
+const exploreKinds = [secondPost, newestWeeknote, newestMonthlyLog, newestProject, newestTil]
+  .filter((post): post is typeof filteredPosts[number] => post !== undefined && post.id !== featuredPost?.id);
+
+// Pages (About, Now, Links) stay pinned to the end, as before
 const recentPosts = [
-  ...filteredPosts
-    .filter(post => post.id !== featuredPost?.id && !isPage(post))
-    .slice(0, 5),
+  ...exploreKinds,
   ...filteredPosts.filter(isPage),
 ];
 ---
