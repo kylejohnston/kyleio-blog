@@ -36,7 +36,7 @@ const isDev = import.meta.env.DEV;
   ogImage={post.data.ogImage}
 >
   <ThreadView thread={thread} focusId={post.id} index={index}>
-  <article class="post">
+  <article class="post" data-slug={post.id}>
     <header>
       {replyTo && <ReplyEyebrow parent={replyTo} />}
       <h1>{post.data.title}</h1>
@@ -61,121 +61,215 @@ const isDev = import.meta.env.DEV;
         {isDev && (
           <>
             <span class="tertiary">· · ·</span>
-            <a id="edit-toggle" href="#edit" class="text-sm">Edit</a>
-            <button id="save-btn" type="button" disabled style="display: none;">Save <kbd>⌃S</kbd></button>
             <span id="save-status"></span>
           </>
         )}
       </div>
     </header>
+    {isDev && (
+      <details id="frontmatter-panel" class="frontmatter-panel">
+        <summary class="text-sm tertiary">Frontmatter</summary>
+        <textarea id="frontmatter-editor" class="source-editor" rows="8" spellcheck="false" placeholder="Loading..."></textarea>
+      </details>
+    )}
     <div class="content-wrapper">
       <div class="content" id="view-mode">
         <Content />
       </div>
-      {isDev && (
-        <div class="editor" id="edit-mode" style="display: none;">
-          <textarea id="editor-content" rows="30" placeholder="Loading..."></textarea>
-        </div>
-      )}
     </div>
   </article>
   </ThreadView>
 </Layout>
 
-{isDev && (
-  <script define:vars={{ slug: post.id }}>
-    const textarea = document.getElementById('editor-content');
-    const saveBtn = document.getElementById('save-btn');
+<script>
+  // Dev only. Vite strips this branch from production builds.
+  import { renderedBlocks, splitPost } from '../../lib/postBlocks';
+
+  type ApiResult = { success?: boolean; content?: string; error?: string };
+
+  if (import.meta.env.DEV) {
+    const article = document.querySelector<HTMLElement>('article.post');
+    const view = document.getElementById('view-mode');
     const status = document.getElementById('save-status');
-    const editToggle = document.getElementById('edit-toggle');
-    const viewMode = document.getElementById('view-mode');
-    const editMode = document.getElementById('edit-mode');
+    const panel = document.getElementById('frontmatter-panel') as HTMLDetailsElement | null;
+    const frontmatterEditor = document.getElementById('frontmatter-editor') as HTMLTextAreaElement | null;
 
-    let isDirty = false;
-    let contentLoaded = false;
+    if (article && view && status) {
+      const slug = article.dataset.slug ?? '';
+      const setStatus = (message: string) => { status.textContent = message; };
+      const errorText = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
-    function isEditHash() {
-      return window.location.hash === '#edit';
-    }
+      // After a save or undo, reload and put the scroll position back.
+      const scrollKey = 'post-dev-scroll';
+      const savedScroll = sessionStorage.getItem(scrollKey);
+      if (savedScroll !== null) {
+        sessionStorage.removeItem(scrollKey);
+        window.scrollTo(0, Number(savedScroll));
+      }
+      const reloadKeepingScroll = () => {
+        sessionStorage.setItem(scrollKey, String(window.scrollY));
+        window.location.reload();
+      };
 
-    async function loadContent() {
-      if (contentLoaded) return;
-      status.textContent = 'Loading...';
-      try {
+      async function readSource(): Promise<string> {
         const res = await fetch(`/api/read-post?slug=${encodeURIComponent(slug)}`);
-        const data = await res.json();
-        if (data.content) {
-          textarea.value = data.content;
-          textarea.placeholder = '';
-          saveBtn.disabled = false;
-          status.textContent = '';
-          contentLoaded = true;
-        } else {
-          status.textContent = `Error: ${data.error || 'Failed to load'}`;
-        }
-      } catch (err) {
-        status.textContent = `Error: ${err.message}`;
+        const data: ApiResult = await res.json();
+        if (!data.content) throw new Error(data.error || 'Failed to load');
+        return data.content as string;
       }
-    }
 
-    function updateMode() {
-      const editing = isEditHash();
-      viewMode.style.display = editing ? 'none' : '';
-      editMode.style.display = editing ? '' : 'none';
-      editToggle.textContent = editing ? 'View' : 'Edit';
-      editToggle.href = editing ? window.location.pathname : '#edit';
-      saveBtn.style.display = editing ? '' : 'none';
-
-      if (editing) {
-        loadContent();
-      }
-    }
-
-    // Handle hash changes (back/forward, clicking toggle)
-    window.addEventListener('hashchange', updateMode);
-
-    // Initial state
-    updateMode();
-
-    textarea.addEventListener('input', () => {
-      isDirty = true;
-    });
-
-    window.addEventListener('beforeunload', (e) => {
-      if (isDirty) e.preventDefault();
-    });
-
-    async function savePost() {
-      status.textContent = 'Saving...';
-      try {
+      async function writeSource(content: string): Promise<void> {
         const res = await fetch('/api/save-post', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ slug, content: textarea.value })
+          body: JSON.stringify({ slug, content }),
         });
-        const data = await res.json();
-        if (data.success) {
-          isDirty = false;
-          status.textContent = 'Saved!';
-        } else {
-          status.textContent = `Error: ${data.error}`;
+        const data: ApiResult = await res.json();
+        if (!data.success) throw new Error(data.error || 'Failed to save');
+      }
+
+      view.classList.add('is-editable');
+
+      // Click a rendered block to edit its markdown source in place.
+      let opening = false;
+      view.addEventListener('click', async (event) => {
+        const target = event.target as Element;
+        if (opening || target.closest('a, button, input, textarea, select, iframe')) return;
+
+        let block: HTMLElement | null = target as HTMLElement;
+        while (block && block.parentElement !== view) block = block.parentElement;
+        if (!block) return;
+
+        const index = Array.prototype.indexOf.call(view.children, block);
+        opening = true;
+        setStatus('Loading...');
+        try {
+          const text = await readSource();
+          const ranges = renderedBlocks(splitPost(text));
+          if (ranges.length !== view.children.length) {
+            setStatus(`Block editing off for this post: ${view.children.length} rendered blocks, ${ranges.length} source blocks.`);
+            return;
+          }
+          setStatus('');
+          openBlockEditor(block, text, ranges[index]);
+        } catch (err) {
+          setStatus(`Error: ${errorText(err)}`);
+        } finally {
+          opening = false;
         }
-      } catch (err) {
-        status.textContent = `Error: ${err.message}`;
+      });
+
+      function openBlockEditor(
+        node: HTMLElement,
+        fullText: string,
+        range: { start: number; end: number; text: string },
+      ) {
+        const editor = document.createElement('textarea');
+        editor.className = 'source-editor block-editor';
+        editor.value = range.text;
+        editor.rows = Math.max(3, range.text.split('\n').length);
+        editor.spellcheck = false;
+
+        node.parentNode?.insertBefore(editor, node);
+        node.hidden = true;
+        editor.focus();
+
+        let cancelled = false;
+        const close = () => {
+          editor.remove();
+          node.hidden = false;
+        };
+
+        editor.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            cancelled = true;
+            editor.blur();
+          } else if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+            editor.blur();
+          }
+        });
+
+        editor.addEventListener('blur', async () => {
+          if (cancelled || editor.value === range.text) {
+            close();
+            return;
+          }
+          setStatus('Saving...');
+          try {
+            const next = fullText.slice(0, range.start) + editor.value + fullText.slice(range.end);
+            await writeSource(next);
+            reloadKeepingScroll();
+          } catch (err) {
+            // Keep the editor open so the text is not lost.
+            setStatus(`Error: ${errorText(err)}`);
+          }
+        });
       }
-    }
 
-    saveBtn.addEventListener('click', savePost);
+      // Frontmatter panel: loads on open, saves on blur.
+      if (panel && frontmatterEditor) {
+        let loaded = false;
+        let original = '';
 
-    // Cmd/Ctrl+S to save
-    textarea.addEventListener('keydown', (e) => {
-      if (e.ctrlKey && e.key === 's') {
+        panel.addEventListener('toggle', async () => {
+          if (!panel.open || loaded) return;
+          try {
+            const text = await readSource();
+            const range = splitPost(text).frontmatter;
+            if (!range) throw new Error('No frontmatter found');
+            original = range.text;
+            frontmatterEditor.value = original;
+            frontmatterEditor.placeholder = '';
+            frontmatterEditor.rows = Math.max(8, original.split('\n').length);
+            loaded = true;
+          } catch (err) {
+            setStatus(`Error: ${errorText(err)}`);
+          }
+        });
+
+        frontmatterEditor.addEventListener('blur', async () => {
+          if (!loaded || frontmatterEditor.value === original) return;
+          setStatus('Saving...');
+          try {
+            // Re-read so the splice uses the file as it is now.
+            const text = await readSource();
+            const range = splitPost(text).frontmatter;
+            if (!range) throw new Error('No frontmatter found');
+            await writeSource(
+              text.slice(0, range.start) + frontmatterEditor.value + text.slice(range.end),
+            );
+            reloadKeepingScroll();
+          } catch (err) {
+            setStatus(`Error: ${errorText(err)}`);
+          }
+        });
+      }
+
+      // Cmd/Ctrl+Z undoes the last save, but only when no text box has focus,
+      // so native undo still works inside an editor.
+      window.addEventListener('keydown', async (e) => {
+        if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'z') return;
+        const active = document.activeElement as HTMLElement | null;
+        if (active && (active.tagName === 'TEXTAREA' || active.tagName === 'INPUT' || active.isContentEditable)) return;
+
         e.preventDefault();
-        savePost();
-      }
-    });
-  </script>
-)}
+        setStatus('Undoing...');
+        try {
+          const res = await fetch('/api/restore-post', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ slug }),
+          });
+          const data: ApiResult = await res.json();
+          if (!data.success) throw new Error(data.error || 'Undo failed');
+          reloadKeepingScroll();
+        } catch (err) {
+          setStatus(`Error: ${errorText(err)}`);
+        }
+      });
+    }
+  }
+</script>
 
 <script>
   document.querySelectorAll('pre').forEach((pre) => {
@@ -231,14 +325,21 @@ const isDev = import.meta.env.DEV;
 </style>
 
 <style>
-  .editor {
-    width: 100%;
+  /* Dev-only editing affordances */
+  .content.is-editable > * {
+    cursor: text;
   }
 
-  .editor textarea {
+  .content.is-editable > *:hover {
+    outline: 1px dashed var(--border);
+    outline-offset: 4px;
+  }
+
+  .source-editor {
+    display: block;
     width: 100%;
-    min-height: 60vh;
-    padding: 1rem;
+    margin: 0.5rem 0;
+    padding: 0.75rem;
     font-family: var(--font-mono);
     font-size: 0.875rem;
     line-height: 1.6;
@@ -249,25 +350,12 @@ const isDev = import.meta.env.DEV;
     color: var(--text);
   }
 
-  #save-btn {
-    font-family: var(--font-body);
-    font-size: 0.875rem;
+  .frontmatter-panel {
+    margin-bottom: 1rem;
+  }
+
+  .frontmatter-panel summary {
     cursor: pointer;
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    background: var(--surface);
-    color: var(--text);
-    padding: 0 0.4rem;
-  }
-
-  #save-btn:hover {
-    background: var(--border);
-  }
-
-  #save-btn kbd {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    opacity: 0.6;
   }
 
   #save-status {

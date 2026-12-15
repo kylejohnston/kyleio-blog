@@ -3,13 +3,50 @@ import { defineConfig, envField, fontProviders } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
 import mdx from '@astrojs/mdx';
 import tailwindcss from '@tailwindcss/vite';
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import embeds from 'astro-embed/integration';
 import { unified } from '@astrojs/markdown-remark';
 import { POSTS_DIR, resolvePostFilePath } from './scripts/lib/postPath.js';
 
-// Dev-only plugin for reading and saving posts
+// Undo history: each save copies the previous file here (git-ignored).
+const HISTORY_DIR = join(process.cwd(), '.post-history');
+const HISTORY_CAP = 50;
+
+/** @param {string} slug */
+async function listSnapshots(slug) {
+  try {
+    return (await readdir(join(HISTORY_DIR, slug))).sort();
+  } catch (error) {
+    if (/** @type {NodeJS.ErrnoException} */ (error).code === 'ENOENT') return [];
+    throw error;
+  }
+}
+
+/**
+ * Copy the current file into history before it is overwritten.
+ * Skips identical content and drops the oldest snapshots past the cap.
+ * @param {string} slug
+ * @param {string} filePath
+ * @param {string} nextContent
+ */
+async function snapshotPost(slug, filePath, nextContent) {
+  const previous = await readFile(filePath, 'utf-8');
+  if (previous === nextContent) return;
+
+  const dir = join(HISTORY_DIR, slug);
+  await mkdir(dir, { recursive: true });
+  // Zero-padded ms timestamp sorts lexically in time order.
+  const name = `${String(Date.now()).padStart(15, '0')}${filePath.slice(filePath.lastIndexOf('.'))}`;
+  await writeFile(join(dir, name), previous, 'utf-8');
+
+  const snapshots = await listSnapshots(slug);
+  for (const old of snapshots.slice(0, Math.max(0, snapshots.length - HISTORY_CAP))) {
+    await unlink(join(dir, old));
+  }
+}
+
+// Dev-only plugin for reading, saving and undoing posts
 function devPostPlugin() {
   return {
     name: 'dev-post-plugin',
@@ -93,8 +130,10 @@ function devPostPlugin() {
             }
 
             // Default new posts to .mdx; existing posts keep their extension.
-            const filePath = resolvePostFilePath(slug) ?? join(POSTS_DIR, `${slug}.mdx`);
+            const existing = resolvePostFilePath(slug);
+            const filePath = existing ?? join(POSTS_DIR, `${slug}.mdx`);
 
+            if (existing) await snapshotPost(slug, existing, content);
             await writeFile(filePath, content, 'utf-8');
 
             res.statusCode = 200;
@@ -104,6 +143,52 @@ function devPostPlugin() {
             console.error('Save error:', error);
             res.statusCode = 500;
             res.end(JSON.stringify({ error: 'Failed to save' }));
+          }
+        });
+      });
+
+      // Undo endpoint: restore the newest snapshot and remove it from history.
+      server.middlewares.use('/api/restore-post', async (
+        /** @type {import('node:http').IncomingMessage} */ req,
+        /** @type {import('node:http').ServerResponse} */ res
+      ) => {
+        if (req.method !== 'POST') {
+          res.statusCode = 405;
+          res.end(JSON.stringify({ error: 'Method not allowed' }));
+          return;
+        }
+
+        let body = '';
+        req.on('data', (/** @type {Buffer} */ chunk) => { body += chunk; });
+        req.on('end', async () => {
+          try {
+            const { slug } = JSON.parse(body);
+
+            if (typeof slug !== 'string' || !slug || slug.includes('/') || slug.includes('\\') || slug.startsWith('.')) {
+              res.statusCode = 400;
+              res.end(JSON.stringify({ error: 'Invalid slug' }));
+              return;
+            }
+
+            const filePath = resolvePostFilePath(slug);
+            const snapshots = await listSnapshots(slug);
+            if (!filePath || snapshots.length === 0) {
+              res.statusCode = 404;
+              res.end(JSON.stringify({ error: 'Nothing to undo' }));
+              return;
+            }
+
+            const latest = join(HISTORY_DIR, slug, snapshots[snapshots.length - 1]);
+            await writeFile(filePath, await readFile(latest, 'utf-8'), 'utf-8');
+            await unlink(latest);
+
+            res.statusCode = 200;
+            res.setHeader('Content-Type', 'application/json');
+            res.end(JSON.stringify({ success: true }));
+          } catch (error) {
+            console.error('Restore error:', error);
+            res.statusCode = 500;
+            res.end(JSON.stringify({ error: 'Failed to restore' }));
           }
         });
       });

@@ -31,3 +31,6 @@ src/assets/posts/placeholder.png
 .claude/
 CLAUDE.md
 docs/
+
+# local post undo history (dev)
+.post-history/
