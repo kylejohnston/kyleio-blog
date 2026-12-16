@@ -14,7 +14,8 @@
     "admin": "tsx scripts/admin.ts",
     "post:create": "tsx scripts/admin.ts create",
     "post:publish": "tsx scripts/admin.ts publish",
-    "post:select": "tsx scripts/admin.ts select"
+    "post:select": "tsx scripts/admin.ts select",
+    "check:source-blocks": "node scripts/check-source-blocks.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.11",
