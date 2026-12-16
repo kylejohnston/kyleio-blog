@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import embeds from 'astro-embed/integration';
 import { unified } from '@astrojs/markdown-remark';
 import { POSTS_DIR, resolvePostFilePath } from './scripts/lib/postPath.js';
+import rehypeDevSourceBlocks, { devSourceBlocks } from './scripts/lib/devSourceBlocks.js';
 
 // Undo history: each save copies the previous file here (git-ignored).
 const HISTORY_DIR = join(process.cwd(), '.post-history');
@@ -52,6 +53,7 @@ function devPostPlugin() {
     name: 'dev-post-plugin',
     /** @param {import('vite').ViteDevServer} server */
     configureServer(server) {
+      devSourceBlocks.enabled = true;
       // Read endpoint - get raw file content
       server.middlewares.use('/api/read-post', async (
         /** @type {import('node:http').IncomingMessage} */ req,
@@ -221,7 +223,7 @@ export default defineConfig({
   markdown: {
     // astro-embed's astro-auto-import integration only works with the
     // remark/rehype pipeline, not the new Satteri default processor.
-    processor: unified(),
+    processor: unified({ rehypePlugins: [rehypeDevSourceBlocks] }),
   },
   integrations: [embeds(), mdx()],
   fonts: [

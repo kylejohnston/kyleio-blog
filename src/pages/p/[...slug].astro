@@ -83,7 +83,7 @@ const isDev = import.meta.env.DEV;
 
 <script>
   // Dev only. Vite strips this branch from production builds.
-  import { renderedBlocks, splitPost } from '../../lib/postBlocks';
+  import { frontmatterRange } from '../../lib/postBlocks';
 
   type ApiResult = { success?: boolean; content?: string; error?: string };
 
@@ -115,7 +115,7 @@ const isDev = import.meta.env.DEV;
         const res = await fetch(`/api/read-post?slug=${encodeURIComponent(slug)}`);
         const data: ApiResult = await res.json();
         if (!data.content) throw new Error(data.error || 'Failed to load');
-        return data.content as string;
+        return data.content;
       }
 
       async function writeSource(content: string): Promise<void> {
@@ -128,30 +128,35 @@ const isDev = import.meta.env.DEV;
         if (!data.success) throw new Error(data.error || 'Failed to save');
       }
 
+      // Grow a textarea to fit its content so nothing scrolls inside it.
+      function autoGrow(editor: HTMLTextAreaElement) {
+        const fit = () => {
+          editor.style.height = 'auto';
+          editor.style.height = `${editor.scrollHeight}px`;
+        };
+        editor.addEventListener('input', fit);
+        requestAnimationFrame(fit);
+      }
+
       view.classList.add('is-editable');
 
-      // Click a rendered block to edit its markdown source in place.
+      // Each top-level block is wrapped in .src-block with its source offsets.
       let opening = false;
       view.addEventListener('click', async (event) => {
         const target = event.target as Element;
         if (opening || target.closest('a, button, input, textarea, select, iframe')) return;
 
-        let block: HTMLElement | null = target as HTMLElement;
-        while (block && block.parentElement !== view) block = block.parentElement;
-        if (!block) return;
+        const wrapper = target.closest<HTMLElement>('.src-block');
+        if (!wrapper || wrapper.hidden) return;
 
-        const index = Array.prototype.indexOf.call(view.children, block);
+        const start = Number(wrapper.dataset.srcStart);
+        const end = Number(wrapper.dataset.srcEnd);
         opening = true;
         setStatus('Loading...');
         try {
           const text = await readSource();
-          const ranges = renderedBlocks(splitPost(text));
-          if (ranges.length !== view.children.length) {
-            setStatus(`Block editing off for this post: ${view.children.length} rendered blocks, ${ranges.length} source blocks.`);
-            return;
-          }
           setStatus('');
-          openBlockEditor(block, text, ranges[index]);
+          openBlockEditor(wrapper, text, start, end);
         } catch (err) {
           setStatus(`Error: ${errorText(err)}`);
         } finally {
@@ -159,25 +164,22 @@ const isDev = import.meta.env.DEV;
         }
       });
 
-      function openBlockEditor(
-        node: HTMLElement,
-        fullText: string,
-        range: { start: number; end: number; text: string },
-      ) {
+      function openBlockEditor(wrapper: HTMLElement, fullText: string, start: number, end: number) {
+        const original = fullText.slice(start, end);
         const editor = document.createElement('textarea');
         editor.className = 'source-editor block-editor';
-        editor.value = range.text;
-        editor.rows = Math.max(3, range.text.split('\n').length);
+        editor.value = original;
         editor.spellcheck = false;
+        autoGrow(editor);
 
-        node.parentNode?.insertBefore(editor, node);
-        node.hidden = true;
+        wrapper.parentNode?.insertBefore(editor, wrapper);
+        wrapper.hidden = true;
         editor.focus();
 
         let cancelled = false;
         const close = () => {
           editor.remove();
-          node.hidden = false;
+          wrapper.hidden = false;
         };
 
         editor.addEventListener('keydown', (e) => {
@@ -190,14 +192,18 @@ const isDev = import.meta.env.DEV;
         });
 
         editor.addEventListener('blur', async () => {
-          if (cancelled || editor.value === range.text) {
+          if (cancelled || editor.value === original) {
             close();
             return;
           }
           setStatus('Saving...');
           try {
-            const next = fullText.slice(0, range.start) + editor.value + fullText.slice(range.end);
-            await writeSource(next);
+            // Re-read and confirm the range still holds the text we opened.
+            const current = await readSource();
+            if (current.slice(start, end) !== original) {
+              throw new Error('File changed since the page loaded. Reload and try again.');
+            }
+            await writeSource(current.slice(0, start) + editor.value + current.slice(end));
             reloadKeepingScroll();
           } catch (err) {
             // Keep the editor open so the text is not lost.
@@ -214,13 +220,12 @@ const isDev = import.meta.env.DEV;
         panel.addEventListener('toggle', async () => {
           if (!panel.open || loaded) return;
           try {
-            const text = await readSource();
-            const range = splitPost(text).frontmatter;
+            const range = frontmatterRange(await readSource());
             if (!range) throw new Error('No frontmatter found');
             original = range.text;
             frontmatterEditor.value = original;
             frontmatterEditor.placeholder = '';
-            frontmatterEditor.rows = Math.max(8, original.split('\n').length);
+            autoGrow(frontmatterEditor);
             loaded = true;
           } catch (err) {
             setStatus(`Error: ${errorText(err)}`);
@@ -233,11 +238,9 @@ const isDev = import.meta.env.DEV;
           try {
             // Re-read so the splice uses the file as it is now.
             const text = await readSource();
-            const range = splitPost(text).frontmatter;
+            const range = frontmatterRange(text);
             if (!range) throw new Error('No frontmatter found');
-            await writeSource(
-              text.slice(0, range.start) + frontmatterEditor.value + text.slice(range.end),
-            );
+            await writeSource(text.slice(0, range.start) + frontmatterEditor.value + text.slice(range.end));
             reloadKeepingScroll();
           } catch (err) {
             setStatus(`Error: ${errorText(err)}`);
@@ -324,19 +327,39 @@ const isDev = import.meta.env.DEV;
   }
 </style>
 
-<style>
-  /* Dev-only editing affordances */
-  .content.is-editable > * {
+<style is:global>
+  /* Dev-only editing affordances. Global: editors are created at runtime. */
+  .content.is-editable .src-block > * {
     cursor: text;
   }
 
-  .content.is-editable > *:hover {
+  .content.is-editable .src-block > *:hover {
     outline: 1px dashed var(--border);
     outline-offset: 4px;
   }
 
+  /* display: contents would otherwise override the hidden attribute */
+  .content .src-block[hidden] {
+    display: none;
+  }
+
+  .content .src-block {
+    display: contents;
+  }
+
+  .content .block-editor {
+    font: inherit;
+    line-height: inherit;
+    color: inherit;
+    padding: 0.25rem 0.5rem;
+    overflow: hidden;
+    resize: none;
+    white-space: pre-wrap;
+  }
+
   .source-editor {
     display: block;
+    box-sizing: border-box;
     width: 100%;
     margin: 0.5rem 0;
     padding: 0.75rem;
