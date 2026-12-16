@@ -16,6 +16,14 @@ function isSkippedNode(node) {
   return false;
 }
 
+const HEAD_LENGTH = 24;
+
+/** @param {any} file */
+function filePath(file) {
+  const path = String(file.path);
+  return path.startsWith('file:') ? fileURLToPath(path) : path;
+}
+
 /**
  * Offset of the parsed text inside the file on disk. Astro strips frontmatter
  * from .md files before parsing, so their positions start at the body, not at
@@ -26,10 +34,9 @@ function isSkippedNode(node) {
  */
 export function sourceOffset(file) {
   if (!file.path) return null;
-  const path = String(file.path).startsWith('file:') ? fileURLToPath(file.path) : String(file.path);
   let raw;
   try {
-    raw = fs.readFileSync(path, 'utf8');
+    raw = fs.readFileSync(filePath(file), 'utf8');
   } catch {
     return null;
   }
@@ -50,6 +57,9 @@ export default function rehypeDevSourceBlocks() {
     if (!devSourceBlocks.enabled) return;
     const offset = sourceOffset(file);
     if (offset === null) return;
+    // The first characters of each block, stored so the editor can refuse
+    // when the offsets no longer match the file (for example, a stale cache).
+    const raw = fs.readFileSync(filePath(file), 'utf8');
 
     tree.children = tree.children.map((/** @type {any} */ node) => {
       if (node.type === 'text' || !node.position || isSkippedNode(node)) return node;
@@ -60,6 +70,7 @@ export default function rehypeDevSourceBlocks() {
           className: ['src-block'],
           'data-src-start': node.position.start.offset + offset,
           'data-src-end': node.position.end.offset + offset,
+          'data-src-head': raw.slice(node.position.start.offset + offset, node.position.start.offset + offset + HEAD_LENGTH),
         },
         children: [node],
         position: node.position,

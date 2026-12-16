@@ -17,8 +17,10 @@ const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', hel
 
 function decode(text) {
   return text
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&(\w+);/g, (_, name) => NAMED[name] ?? '');
+    .replace(/&(\w+);/g, (_, name) => NAMED[name] ?? '')
+    .replace(/&amp;/g, '&');
 }
 
 /** Letters and digits only, lowercased, so markdown and punctuation do not matter. */
@@ -29,7 +31,7 @@ function letters(text) {
 /** Each .src-block wrapper: its offsets and the HTML between its tags. */
 function wrappers(html) {
   const out = [];
-  const open = /<div class="src-block" data-src-start="(\d+)" data-src-end="(\d+)">/g;
+  const open = /<div class="src-block" data-src-start="(\d+)" data-src-end="(\d+)" data-src-head="([^"]*)">/g;
   let m;
   while ((m = open.exec(html))) {
     // Walk forward counting nested divs to find this wrapper's closing tag.
@@ -43,7 +45,7 @@ function wrappers(html) {
       i = tag.lastIndex;
     }
     const inner = html.slice(open.lastIndex, i - '</div>'.length);
-    out.push({ start: Number(m[1]), end: Number(m[2]), inner });
+    out.push({ start: Number(m[1]), end: Number(m[2]), head: decode(m[3]), inner });
   }
   return out;
 }
@@ -77,6 +79,10 @@ for (const { slug, file } of slugs) {
       continue;
     }
     // Drop link targets so URL letters do not count as rendered text.
+    if (!source.startsWith(block.head, block.start)) {
+      failures.push(`${slug} [${block.start}-${block.end}] head "${block.head.slice(0, 24)}" not at that offset`);
+      continue;
+    }
     const slice = source.slice(block.start, block.end).replace(/\]\([^)]*\)/g, ']');
     const probe = rendered.slice(0, PROBE_LETTERS);
     checked++;

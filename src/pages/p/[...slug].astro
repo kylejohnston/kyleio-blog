@@ -151,10 +151,15 @@ const isDev = import.meta.env.DEV;
 
         const start = Number(wrapper.dataset.srcStart);
         const end = Number(wrapper.dataset.srcEnd);
+        const head = wrapper.dataset.srcHead;
         opening = true;
         setStatus('Loading...');
         try {
           const text = await readSource();
+          // Refuse rather than edit the wrong text if the offsets are stale.
+          if (head === undefined || text.slice(start, start + head.length) !== head) {
+            throw new Error('Offsets are stale. Reload, or stop dev, run: rm -rf .astro, and restart dev.');
+          }
           setStatus('');
           openBlockEditor(wrapper, text, start, end);
         } catch (err) {
