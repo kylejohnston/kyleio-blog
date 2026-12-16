@@ -9,6 +9,7 @@ import embeds from 'astro-embed/integration';
 import { unified } from '@astrojs/markdown-remark';
 import { POSTS_DIR, resolvePostFilePath } from './scripts/lib/postPath.js';
 import rehypeDevSourceBlocks, { devSourceBlocks } from './scripts/lib/devSourceBlocks.js';
+import { checkJsxTags } from './scripts/lib/mdxTagCheck.js';
 
 // Undo history: each save copies the previous file here (git-ignored).
 const HISTORY_DIR = join(process.cwd(), '.post-history');
@@ -134,6 +135,18 @@ function devPostPlugin() {
             // Default new posts to .mdx; existing posts keep their extension.
             const existing = resolvePostFilePath(slug);
             const filePath = existing ?? join(POSTS_DIR, `${slug}.mdx`);
+
+            // Refuse obviously broken MDX before writing. A written syntax error
+            // makes Vite reload the page into a build error and drops the editor.
+            if (filePath.endsWith('.mdx')) {
+              const problem = checkJsxTags(content);
+              if (problem) {
+                res.statusCode = 422;
+                res.setHeader('Content-Type', 'application/json');
+                res.end(JSON.stringify({ error: `Not saved. ${problem}` }));
+                return;
+              }
+            }
 
             if (existing) await snapshotPost(slug, existing, content);
             await writeFile(filePath, content, 'utf-8');

@@ -25,3 +25,15 @@ export function frontmatterRange(source: string): SourceRange | null {
   }
   return null;
 }
+
+/** The YAML between the frontmatter delimiters, without the delimiter lines. */
+export function frontmatterInner(source: string, range: SourceRange): string {
+  const openingEnd = source.indexOf('\n');
+  // The closing delimiter is preceded by a newline; range.end is after "---".
+  return source.slice(openingEnd + 1, range.end - '\n---'.length);
+}
+
+/** Rebuild the frontmatter block from its inner YAML. */
+export function frontmatterBlock(inner: string): string {
+  return `---\n${inner}\n---`;
+}

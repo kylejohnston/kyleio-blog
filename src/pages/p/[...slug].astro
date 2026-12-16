@@ -83,7 +83,7 @@ const isDev = import.meta.env.DEV;
 
 <script>
   // Dev only. Vite strips this branch from production builds.
-  import { frontmatterRange } from '../../lib/postBlocks';
+  import { frontmatterBlock, frontmatterInner, frontmatterRange } from '../../lib/postBlocks';
 
   type ApiResult = { success?: boolean; content?: string; error?: string };
 
@@ -126,6 +126,24 @@ const isDev = import.meta.env.DEV;
         });
         const data: ApiResult = await res.json();
         if (!data.success) throw new Error(data.error || 'Failed to save');
+      }
+
+      const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+      // After a save, wait until the dev server serves the page with the change.
+      // Returns null when it does, or a reason to show instead of reloading.
+      async function awaitRebuild(check: (html: string) => boolean): Promise<string | null> {
+        let lastStatus = 0;
+        for (let attempt = 0; attempt < 20; attempt++) {
+          const res = await fetch(window.location.pathname, { cache: 'no-store' });
+          lastStatus = res.status;
+          if (res.ok && check(await res.text())) return null;
+          await sleep(300);
+        }
+        if (lastStatus !== 200) {
+          return `the page returns HTTP ${lastStatus}. The text may be invalid MDX. Fix it, or press Cmd+Z to undo.`;
+        }
+        return 'the dev server has not picked up the change. Reload to check.';
       }
 
       // Grow a textarea to fit its content so nothing scrolls inside it.
@@ -209,7 +227,12 @@ const isDev = import.meta.env.DEV;
               throw new Error('File changed since the page loaded. Reload and try again.');
             }
             await writeSource(current.slice(0, start) + editor.value + current.slice(end));
-            reloadKeepingScroll();
+            const blockEnd = start + editor.value.length;
+            const problem = await awaitRebuild((html) =>
+              html.includes(`data-src-start="${start}" data-src-end="${blockEnd}"`),
+            );
+            if (problem === null) reloadKeepingScroll();
+            else setStatus(`Saved to the file, but ${problem}`);
           } catch (err) {
             // Keep the editor open so the text is not lost.
             setStatus(`Error: ${errorText(err)}`);
@@ -225,9 +248,10 @@ const isDev = import.meta.env.DEV;
         panel.addEventListener('toggle', async () => {
           if (!panel.open || loaded) return;
           try {
-            const range = frontmatterRange(await readSource());
+            const text = await readSource();
+            const range = frontmatterRange(text);
             if (!range) throw new Error('No frontmatter found');
-            original = range.text;
+            original = frontmatterInner(text, range);
             frontmatterEditor.value = original;
             frontmatterEditor.placeholder = '';
             autoGrow(frontmatterEditor);
@@ -245,8 +269,11 @@ const isDev = import.meta.env.DEV;
             const text = await readSource();
             const range = frontmatterRange(text);
             if (!range) throw new Error('No frontmatter found');
-            await writeSource(text.slice(0, range.start) + frontmatterEditor.value + text.slice(range.end));
-            reloadKeepingScroll();
+            await writeSource(text.slice(0, range.start) + frontmatterBlock(frontmatterEditor.value) + text.slice(range.end));
+            original = frontmatterEditor.value;
+            const problem = await awaitRebuild(() => true);
+            if (problem === null) reloadKeepingScroll();
+            else setStatus(`Saved to the file, but ${problem}`);
           } catch (err) {
             setStatus(`Error: ${errorText(err)}`);
           }
@@ -270,7 +297,9 @@ const isDev = import.meta.env.DEV;
           });
           const data: ApiResult = await res.json();
           if (!data.success) throw new Error(data.error || 'Undo failed');
-          reloadKeepingScroll();
+          const problem = await awaitRebuild(() => true);
+          if (problem === null) reloadKeepingScroll();
+          else setStatus(`Undone, but ${problem}`);
         } catch (err) {
           setStatus(`Error: ${errorText(err)}`);
         }
