@@ -23,7 +23,7 @@ later: shuffle button to randomize posts
 }
 
 :root {
-  --back:     hsl(0, 24%, 98%);
+  /* --back and --cooler come from PALETTE in src/consts.ts, via Layout.astro */
   --dark:     #242424;
   --text:     #242424;
   --mid:      #484848;
@@ -33,7 +33,6 @@ later: shuffle button to randomize posts
   --warm:     #FF8888;
   --warmer:   #DD6666;
   --cool:     #8888FF;
-  --cooler:   #5555BB;
   --base:     8px;
   --spacing:  8px;
   --wt-base:  80;
@@ -44,6 +43,10 @@ later: shuffle button to randomize posts
 /* Base Elements */
 html {
   scroll-behavior: smooth;
+  /* Updated by src/scripts/edges.ts as the footer scrolls into view */
+  --edge-top-background: var(--back);
+  --edge-bottom-background: var(--back);
+  background: var(--edge-top-background);
 }
 
 body {
@@ -56,7 +59,35 @@ body {
   letter-spacing: 0.0em;
   font-family: var(--font-base);
   position: relative;
-  background: linear-gradient(0deg, rgba(85, 85, 187, 1) 16%, rgba(255, 136, 136, 1) 64%); 
+  background-color: var(--edge-bottom-background);
+  /* Keeps the footer at the bottom edge on short pages */
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+/* Safari tints its bars from fixed elements at the viewport edges. These are
+   painted but fully masked, so they never cover content. Don't hide them with
+   opacity, visibility, display or a negative z-index: Safari may skip them. */
+.edge-top::after,
+.edge-bottom::after {
+  content: '';
+  position: fixed;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(transparent, transparent);
+  mask-image: linear-gradient(transparent, transparent);
+}
+.edge-top::after {
+  top: 0;
+  height: max(12px, env(safe-area-inset-top));
+  background: var(--edge-top-background);
+}
+.edge-bottom::after {
+  bottom: 0;
+  height: max(12px, env(safe-area-inset-bottom));
+  background: var(--edge-bottom-background);
 }
 
 /* Typography */
@@ -418,15 +449,19 @@ time, .count {
 
   .contentful {
     background: var(--back);
-    margin: 0 auto;
-    padding-bottom: calc(var(--base) * 8);
+    flex: 1 0 auto;
+    /* viewport-fit=cover: backgrounds reach the screen edges, content doesn't */
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) calc(var(--base) * 8) env(safe-area-inset-left);
     /* width: calc(100vw - 16px); */
     /* border-radius: 0 0 8px 8px; */
     min-height: 88vh;
   }
   footer {
-    margin: 0 auto;
+    margin: 0;
     background: var(--cooler);
+  }
+  body > footer {
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
   footer .wrapper {
     max-width: 808px;
@@ -501,7 +536,7 @@ dialog.lightbox {
   height: 100%;
   max-width: none;
   max-height: none;
-  padding: 8px 8px 0 8px;
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left));
   border: 0;
   background: transparent;
 }

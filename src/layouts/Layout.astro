@@ -5,6 +5,7 @@ import '../styles/global.css';
 import Logo from '../assets/guava.svg';
 import ID from '../assets/kio.svg';
 import GuavaSprites from '../assets/guava-sprites.svg';
+import { PALETTE } from '../consts';
 
 interface Props {
   title?: string;
@@ -19,20 +20,22 @@ const siteDescription = description || "A collection of things I've made, writte
 const image = new URL(ogImage || '/og-image.png', Astro.site);
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 const ogType = isHome ? 'website' : 'article';
+const paletteCss = `:root{--back:${PALETTE.page};--cooler:${PALETTE.footer}}`;
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, viewport-fit=cover" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="generator" content={Astro.generator} />
     <title>{siteTitle}</title>
     <meta name="description" content={siteDescription} />
-    <meta name="theme-color" content="#ff8888" />
+    <meta name="theme-color" content={PALETTE.page} />
+    <style is:inline set:html={paletteCss}></style>
     <link rel="alternate" type="application/rss+xml" title="Kyle Johnston's a creative journal" href={new URL("rss.xml", Astro.site)} />
 
     <meta property="og:type" content={ogType}>
@@ -49,6 +52,8 @@ const ogType = isHome ? 'website' : 'article';
     <Font cssVariable="--at-textual" preload />
   </head>
   <body class={isHome ? 'home' : ''}>
+    <div class="edge-top" aria-hidden="true"></div>
+    <div class="edge-bottom" aria-hidden="true"></div>
     <a href="#main-content" class="skip-link">Skip to main content</a>
     <div class="contentful">
       <nav class="main-nav" aria-label="Main navigation">
@@ -81,6 +86,10 @@ const ogType = isHome ? 'website' : 'article';
     </footer>
   </body>
 </html>
+
+<script>
+  import '../scripts/edges';
+</script>
 
 <!-- Progressive lightbox: links with data-lightbox open their href in a <dialog>. Without JS they just link to the image. -->
 <script>
