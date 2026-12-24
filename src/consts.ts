@@ -10,3 +10,10 @@ export const SITE_URL = 'https://kyleio.com';
 export const TAGS = ['post', 'log', 'til', 'page', 'project'] as const;
 
 export const RAINDROP_COLLECTION_ID = '58403513';
+
+// Background colors. Layout.astro turns these into --back, --cooler and theme-color;
+// src/scripts/edges.ts picks between them for the screen edges.
+export const PALETTE = {
+  page: '#fbf9f9',
+  footer: '#5555bb',
+} as const;
