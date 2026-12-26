@@ -71,9 +71,7 @@ async function createCommand() {
 
   // Generate slug with prefix based on tags
   let slug = generateSlug(title as string);
-  if (tags.includes('til') && !slug.startsWith('til-')) {
-    slug = `til-${slug}`;
-  } else if (tags.includes('project') && !slug.startsWith('project-')) {
+  if (tags.includes('project') && !slug.startsWith('project-')) {
     slug = `project-${slug}`;
   }
 

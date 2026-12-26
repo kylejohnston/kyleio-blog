@@ -4,7 +4,7 @@ description: On just how much to skip things you see online
 pubDate: 2025-05-03T14:00:00-05:00
 # tendDate:
 tags:
-  - til
+  - short
 ogImage: /ogImage/2026-02-log.png
 draft: false
 ---

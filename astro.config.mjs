@@ -115,6 +115,10 @@ function devPostPlugin() {
 export default defineConfig({
   site: 'https://kyleio.com',
   prefetch: true,
+  // The 'til' tag was renamed to 'short'. Keep old tag URLs working.
+  redirects: {
+    '/t/til': '/t/short',
+  },
   adapter: cloudflare({
     // 'compile' keeps image transforms happening at build time for
     // prerendered routes, matching current behavior. Revisit once

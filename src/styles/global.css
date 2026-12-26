@@ -300,8 +300,8 @@ a.tag:hover .count {
 
 /* Tag names below must match the TAGS constant in src/consts.ts. */
 
-/* Writing (post, til, log) is blue; pages and projects are red. */
-a.post:hover, a.til:hover, a.log:hover {
+/* Writing (post, short, log) is blue; pages and projects are red. */
+a.post:hover, a.short:hover, a.log:hover {
   background: #5555BB;
   border: 1px solid #5555BB;
   color: white;
