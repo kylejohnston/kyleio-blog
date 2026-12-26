@@ -4,7 +4,7 @@ description: Getting better LLM output
 pubDate: 2025-04-02T14:00:00-05:00
 # tendDate:
 tags:
-  - til
+  - short
 ogImage: /ogImage/2026-02-log.png
 draft: false
 ---

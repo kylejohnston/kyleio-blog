@@ -22,10 +22,10 @@ const secondPost = postsTagged('post')[1];
 const newestWeeknote = filteredPosts.find(post => post.data.tags.includes('log') && post.data.title.startsWith('Weeknotes:'));
 const newestMonthlyLog = filteredPosts.find(post => post.data.tags.includes('log') && /^Learning Log,/.test(post.data.title));
 const newestProject = postsTagged('project')[0];
-const newestTil = postsTagged('til')[0];
+const newestShort = postsTagged('short')[0];
 
 const exploreKinds = sortByDate(
-  [secondPost, newestWeeknote, newestMonthlyLog, newestProject, newestTil]
+  [secondPost, newestWeeknote, newestMonthlyLog, newestProject, newestShort]
     .filter((post): post is typeof filteredPosts[number] => post !== undefined && post.id !== featuredPost?.id)
 );
 
