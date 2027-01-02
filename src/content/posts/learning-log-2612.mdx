@@ -1,0 +1,76 @@
+---
+title: 'Learning Log, December 2026'
+description: Where my attention flowed in December
+pubDate: 2027-01-02T05:32:18.000Z
+tags:
+  - log
+ogImage: /ogImage/2026-12-log.png
+draft: false
+---
+import { Image } from 'astro:assets';
+import { globImages } from '../../lib/globImages';
+export const pics = globImages(
+  import.meta.glob('../../assets/posts/2026-12-log/*.webp', { eager: true })
+);
+
+## Life~Work
+
+My big news for December: I found a new job! On January 4th, I’ll join Thrive Market as a staff product designer. I’m excited because it’s a mission-oriented private company, with a small but mighty team. 
+
+My interview journey went from August to December, and included 28 interviews across 10 companies (including 7 interview with Thrive). I wrote about one part of the process and why I ultimately preferred take-home exercises here: [design case studies](https://kyleio.com/p/have-done-vs-would-do/).
+
+On the life side, the holidays were quiet; we opted for small dinners with parents instead of big gatherings. 
+
+2026 was my first-ever year as a runner, and worryingly mild weather made for plenty of good runs. According to Siri, I closed the year with just over 400 miles… I’m aiming to top that in the year ahead.
+
+## Projects
+
+* My biggest project in December was photo organization. I gathered photos from old laptops, Flickr, and iCloud, then deduped and organized them. Now, everything is backed up to an external drive, Backblaze, and iCloud. It took 5 days—a lot of that was waiting on downloads, uploads, or verifying things—but I’m glad it’s finally done.
+* I updated [Wordwiz](https://wordwiz.xyz/), a game I made for a retired family member back in 2024 (they wanted a game to keep their mind sharp, but didn’t care for things like Wordle). This month, I added a new chain mode, a daily challenge, and refined animations, sounds, and design details. 
+* I also updated [my bookshelf](https://books.kyleio.com/) – I improved search with filters and visual + text results, added genres and related books, and implemented [Astro’s](https://astro.build/) native image optimization for the covers. 
+
+## Digital gardening
+
+### Bookshelf
+
+[_Moby Dick_](https://books.kyleio.com/book/moby-dick) by Herman Melville – it took me almost 7 weeks to make it through this classic. The tone was lighter than I expected, but Melville could have used an editor… way too long.
+
+After The Novel, I picked up three quick reads. Strangely, all of them had a theme of isolation with post-apocalyptic undertones (or overtones, in the case of Cat’s Cradle):  
+* [_I Who Have Never Known Men_](https://books.kyleio.com/book/i-who-have-never-known-men) by Jacqueline Harpman
+* [_Cat’s Cradle_](https://books.kyleio.com/book/cats-cradle) by Kurt Vonnegut
+* [_The Bear_](https://books.kyleio.com/book/bear) by Andrew Krivak
+
+### Links
+
+I saved one link: [nice.rocks](https://nice.rocks/), described as “a digital collection of nice rocks”. Found via a recent episode of the New York Times’ Daily podcast, _“This List Will Make Your Life Better in 2027”_ (Dec. 20, 2026).
+
+## MEMEX
+
+Favorite visuals I’ve recently added to MEMEX, my [swipe file](https://memex.kyleio.com/).
+
+<div class="grid sm:grid-cols-2 gap-2 wide px-2 sm:px-0">
+  <div>
+    <a href={pics["studio_brussel_branding_by_base_design_street_posters"].src} data-lightbox>
+      <Image src={pics["studio_brussel_branding_by_base_design_street_posters"]} width={1200} alt="Studio Brussel branding by Base Design" class="rounded-lg" />
+    </a>
+    <p class="caption">Love the textures in the shot from Base Design's [case study](https://www.basedesign.com/projects/studio-brussel) for Studio Brussel.</p>
+  </div>
+  <div>
+    <a href={pics["michaelstipe.com"].src} data-lightbox>
+      <Image src={pics["michaelstipe.com"]} width={1200} alt="Michael Stipe's new homepage" class="rounded-lg" />
+    </a>
+    <p class="caption">Michael Stipe's NEW (like 2026 new) [homepage](https://michaelstipe.com/).</p>
+  </div>
+  <div>
+    <a href={pics["cydstumpel.nl"].src} data-lightbox>
+      <Image src={pics["cydstumpel.nl"]} width={1200} alt="Cyd Stumpel's website" class="rounded-lg" />
+    </a>
+    <p class="caption">[Cyd Stumpel's new website](https://cydstumpel.nl/) features lots of fun touches and bold typography</p>
+  </div>
+  <div>
+    <a href={pics["bill-watterson-tools"].src} data-lightbox>
+      <Image src={pics["bill-watterson-tools"]} width={1200} alt="Bill Watterson" class="border border-neutral-200 rounded-lg" />
+    </a>
+    <p class="caption">Bill Watterson (creator of Calvin & Hobbes) with sage advice on tools, [from an exhibition](https://bsky.app/profile/clementeworks.com/post/3n5syqrckgs2z) at the Norman Rockwell Museum: _“As every serious artist knows, the difference between being a timeliness artist and a hopeless amateur is the art supplies.”_</p>
+  </div>
+</div>
